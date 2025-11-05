@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تهيئة Firebase</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+</head>
+<body style="font-family: Arial; text-align: center; padding: 50px; direction: rtl;">
+    <h1>🔧 تهيئة قاعدة البيانات</h1>
+    <div id="status">جاري التهيئة...</div>
+    <button onclick="initializeFirebase()" style="padding: 10px 20px; margin: 10px;">بدء التهيئة</button>
+    <div id="result" style="margin-top: 20px;"></div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDueSDC3zieSjTHcPVLqXW-OMLun6XdBiI",
+            authDomain: "elmalak-c555e.firebaseapp.com",
+            projectId: "elmalak-c555e",
+            storageBucket: "elmalak-c555e.firebasestorage.app",
+            messagingSenderId: "644126448061",
+            appId: "1:644126448061:web:4f8f3723041d079a68dad4"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        async function initializeFirebase() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '';
+            
+            try {
+                // 1. إنشاء حساب الإدمن
+                const adminUser = {
+                    id: 1,
+                    fullName: 'Admin',
+                    email: 'engandrewhany@gmail.com',
+                    password: '20074567',
+                    role: 'admin',
+                    points: 0,
+                    grade: 'admin',
+                    joinedDate: new Date().toISOString()
+                };
+                
+                await db.collection('users').doc(adminUser.email).set(adminUser);
+                resultDiv.innerHTML += '<p style="color: green;">✅ تم إنشاء حساب الإدمن</p>';
+
+                // 2. إنشاء فيديوهات تجريبية
+                const sampleVideos = [
+                    {
+                        id: 1,
+                        title: "قصة الخلق - الجزء الأول",
+                        description: "تعلم قصة الخلق بطريقة مبسطة",
+                        grade: "kg1",
+                        points: 5,
+                        duration: "3:15"
+                    },
+                    {
+                        id: 2,
+                        title: "قصة نوح والسفينة", 
+                        description: "مغامرة نوح والحيوانات",
+                        grade: "kg1",
+                        points: 5,
+                        duration: "4:30"
+                    }
+                ];
+
+                for (let video of sampleVideos) {
+                    await db.collection('videos').doc(video.id.toString()).set(video);
+                }
+                resultDiv.innerHTML += '<p style="color: green;">✅ تم إنشاء الفيديوهات</p>';
+
+                // 3. إنشاء أسئلة تجريبية
+                const sampleQuizzes = [
+                    {
+                        id: 1,
+                        question: "من هو أول إنسان خلقه الله؟",
+                        grade: "kg1",
+                        options: ["آدم", "نوح", "إبراهيم"],
+                        correctAnswer: 0,
+                        points: 10
+                    },
+                    {
+                        id: 2,
+                        question: "كم يوماً استغرق خلق الكون؟",
+                        grade: "kg1", 
+                        options: ["٦ أيام", "٧ أيام", "٤٠ يوماً"],
+                        correctAnswer: 0,
+                        points: 10
+                    }
+                ];
+
+                for (let quiz of sampleQuizzes) {
+                    await db.collection('quizzes').doc(quiz.id.toString()).set(quiz);
+                }
+                resultDiv.innerHTML += '<p style="color: green;">✅ تم إنشاء الأسئلة</p>';
+
+                resultDiv.innerHTML += '<h3 style="color: blue;">🎉 تم التهيئة بنجاح! يمكنك الآن استخدام الموقع.</h3>';
+                resultDiv.innerHTML += '<p><a href="login.html">اذهب إلى تسجيل الدخول</a></p>';
+
+            } catch (error) {
+                resultDiv.innerHTML += <p style="color: red;">❌ خطأ: ${error.message}</p>;
+            }
+        }
+
+        // تشغيل تلقائي عند فتح الصفحة
+        window.onload = initializeFirebase;
+    </script>
+</body>
+</html>
