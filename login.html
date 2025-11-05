@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - كنيسة الملاك وأبو سفين</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            direction: rtl;
+        }
+        
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .logo {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+        
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #5a6fd8;
+        }
+        
+        .auth-links {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .auth-links a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .auth-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">✝</div>
+        <h2>تسجيل الدخول</h2>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">البريد الإلكتروني</label>
+                <input type="email" id="email" placeholder="ادخل بريدك الإلكتروني" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">كلمة المرور</label>
+                <input type="password" id="password" placeholder="ادخل كلمة المرور" required>
+            </div>
+            
+            <button type="submit" class="btn">تسجيل الدخول</button>
+        </form>
+        
+        <div class="auth-links">
+            <p>لا تملك حساب؟ <a href="register.html">إنشاء حساب جديد</a></p>
+            <a href="index.html">← العودة للرئيسية</a>
+        </div>
+    </div>
+
+    <script>
+        // تهيئة البيانات الأساسية
+        function initializeData() {
+            // بيانات الإدمن
+            const adminUser = {
+                id: 1,
+                fullName: 'Admin',
+                email: 'engandrewhany@gmail.com',
+                password: '20074567',
+                role: 'admin',
+                points: 0,
+                joinedDate: new Date().toISOString()
+            };
+
+            // التحقق من وجود بيانات الإدمن
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const adminExists = users.some(user => user.role === 'admin');
+            
+            if (!adminExists) {
+                users.push(adminUser);
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+
+            // تهيئة البيانات الأخرى إذا لم تكن موجودة
+            if (!localStorage.getItem('videos')) {
+                const sampleVideos = [
+                    {
+                        id: 1,
+                        title: "قصة الخلق - الجزء الأول",
+                        description: "تعلم قصة الخلق بطريقة مبسطة",
+                        grade: "kg1",
+                        points: 5,
+                        duration: "3:15"
+                    },
+                    {
+                        id: 2,
+                        title: "قصة نوح والسفينة",
+                        description: "مغامرة نوح والحيوانات",
+                        grade: "kg1", 
+                        points: 5,
+                        duration: "4:30"
+                    }
+                ];
+                localStorage.setItem('videos', JSON.stringify(sampleVideos));
+            }
+
+            if (!localStorage.getItem('quizzes')) {
+                const sampleQuizzes = [
+                    {
+                        id: 1,
+                        question: "من هو أول إنسان خلقه الله؟",
+                        grade: "kg1",
+                        options: ["آدم", "نوح", "إبراهيم"],
+                        correctAnswer: 0,
+                        points: 10
+                    },
+                    {
+                        id: 2,
+                        question: "كم يوماً استغرق خلق الكون؟",
+                        grade: "kg1", 
+                        options: ["٦ أيام", "٧ أيام", "٤٠ يوماً"],
+                        correctAnswer: 0,
+                        points: 10
+                    }
+                ];
+                localStorage.setItem('quizzes', JSON.stringify(sampleQuizzes));
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            // التحقق من المستخدمين
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                alert('تم تسجيل الدخول بنجاح!');
+                
+                if (user.role === 'admin') {
+                    window.location.href = 'admin-dashboard.html';
+                } else {
+                    window.location.href = 'student-dashboard.html';
+                }
+            } else {
+                alert('البريد الإلكتروني أو كلمة المرور غير صحيحة!');
+            }
+        });
+
+        // تهيئة البيانات عند تحميل الصفحة
+        window.addEventListener('load', initializeData);
+    </script>
+</body>
+</html>

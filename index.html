@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كنيسة الملاك وأبو سفين - المنصة التعليمية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            direction: rtl;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header {
+            padding: 40px 0;
+        }
+        
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 40px;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 40px 0;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .btn-primary {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 60px 0;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .feature-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .grades {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 15px;
+            margin: 40px 0;
+            backdrop-filter: blur(10px);
+        }
+        
+        .grade-cards {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .grade-card {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            min-width: 150px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">✝</div>
+            <h1>كنيسة الملاك وأبو سفين</h1>
+            <p class="subtitle">منصة التعليم المسيحي التفاعلية للأطفال</p>
+            
+            <div class="auth-buttons">
+                <a href="login.html" class="btn btn-primary">تسجيل الدخول للمنصة</a>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature-card">
+                <h3>🎥 فيديوهات تعليمية</h3>
+                <p>محتوى مرئي ممتع ومناسب للأطفال</p>
+            </div>
+            <div class="feature-card">
+                <h3>❓ أسئلة تفاعلية</h3>
+                <p>اختبارات ممتعة لقياس الفهم</p>
+            </div>
+            <div class="feature-card">
+                <h3>🎮 ألعاب تعليمية</h3>
+                <p>تعلم من خلال الألعاب المسلية</p>
+            </div>
+            <div class="feature-card">
+                <h3>🏆 نظام النقاط</h3>
+                <p>اكسب نقاطاً مع كل إنجاز</p>
+            </div>
+        </div>
+
+        <div class="grades">
+            <h2>المراحل الدراسية المتاحة</h2>
+            <div class="grade-cards">
+                <div class="grade-card">
+                    <h3>كي جي 1</h3>
+                    <p>مرحلة التأسيس الأولى</p>
+                </div>
+                <div class="grade-card">
+                    <h3>كي جي 2</h3>
+                    <p>مرحلة التأسيس المتقدمة</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('🚀 مرحباً بك في منصة كنيسة الملاك وأبو سفين التعليمية!');
+    </script>
+</body>
+</html>

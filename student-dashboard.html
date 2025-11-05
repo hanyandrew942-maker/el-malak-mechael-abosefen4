@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الطالب - كنيسة الملاك وأبو سفين</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            direction: rtl;
+        }
+        
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .user-info h1 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .user-info p {
+            color: #666;
+        }
+        
+        .points-display {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .points-number {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .grades-section {
+            margin: 30px 0;
+        }
+        
+        .section-title {
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .grades-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .grade-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .grade-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .grade-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .grade-title {
+            font-size: 1.5rem;
+            color: #333;
+        }
+        
+        .grade-badge {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .progress-section {
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            background: #eee;
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        
+        .action-btn:hover {
+            background: #5a6fd8;
+        }
+        
+        .action-btn.secondary {
+            background: #95a5a6;
+        }
+        
+        .action-btn.secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .action-btn.games {
+            background: #e67e22;
+            grid-column: 1 / -1;
+        }
+        
+        .action-btn.games:hover {
+            background: #d35400;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- الهيدر -->
+        <div class="header">
+            <div class="user-info">
+                <h1 id="userName">الطالب</h1>
+                <p id="userGrade">المرحلة: كي جي 1</p>
+            </div>
+            
+            <div class="points-display">
+                <span>النقاط</span>
+                <span class="points-number" id="userPoints">0</span>
+            </div>
+            
+            <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+        </div>
+
+        <!-- قسم المراحل -->
+        <div class="grades-section">
+            <h2 class="section-title">المراحل الدراسية</h2>
+            <div class="grades-grid">
+                <!-- كي جي 1 -->
+                <div class="grade-card">
+                    <div class="grade-header">
+                        <h3 class="grade-title">كي جي 1</h3>
+                        <span class="grade-badge">المستوى الأول</span>
+                    </div>
+                    
+                    <div class="progress-section">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="kg1Progress" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>التقدم</span>
+                            <span id="kg1ProgressText">0%</span>
+                        </div>
+                    </div>
+                    
+                    <p>تعلم أساسيات الإيمان المسيحي بطريقة ممتعة ومناسبة للأطفال.</p>
+                    
+                    <div class="actions">
+                        <button class="action-btn" onclick="openVideos('kg1')">📹 مشاهدة الفيديوهات</button>
+                        <button class="action-btn secondary" onclick="openQuizzes('kg1')">❓ حل الأسئلة</button>
+                        <button class="action-btn games" onclick="openGames()">🎮 الألعاب التعليمية</button>
+                    </div>
+                </div>
+
+                <!-- كي جي 2 -->
+                <div class="grade-card">
+                    <div class="grade-header">
+                        <h3 class="grade-title">كي جي 2</h3>
+                        <span class="grade-badge">المستوى المتقدم</span>
+                    </div>
+                    
+                    <div class="progress-section">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="kg2Progress" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>التقدم</span>
+                            <span id="kg2ProgressText">0%</span>
+                        </div>
+                    </div>
+                    
+                    <p>تعمق في المعرفة المسيحية مع دروس متقدمة وأنشطة تفاعلية.</p>
+                    
+                    <div class="actions">
+                        <button class="action-btn" onclick="openVideos('kg2')">📹 مشاهدة الفيديوهات</button>
+                        <button class="action-btn secondary" onclick="openQuizzes('kg2')">❓ حل الأسئلة</button>
+                        <button class="action-btn games" onclick="openGames()">🎮 الألعاب التعليمية</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        function initDashboard() {
+            const userData = localStorage.getItem('currentUser');
+            if (!userData) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            currentUser = JSON.parse(userData);
+            displayUserInfo();
+            loadProgress();
+        }
+
+        function displayUserInfo() {
+            document.getElementById('userName').textContent = currentUser.fullName;
+            document.getElementById('userGrade').textContent = 'المرحلة: ' + getGradeName(currentUser.grade);
+            document.getElementById('userPoints').textContent = currentUser.points || 0;
+        }
+
+        function getGradeName(gradeCode) {
+            const grades = {
+                'kg1': 'كي جي 1',
+                'kg2': 'كي جي 2'
+            };
+            return grades[gradeCode] || gradeCode;
+        }
+
+        function loadProgress() {
+            const progress = JSON.parse(localStorage.getItem('userProgress') || '{}');
+            const userProgress = progress[currentUser.email] || { kg1: 0, kg2: 0 };
+
+            document.getElementById('kg1Progress').style.width = (userProgress.kg1 || 0) + '%';
+            document.getElementById('kg1ProgressText').textContent = (userProgress.kg1 || 0) + '%';
+
+            document.getElementById('kg2Progress').style.width = (userProgress.kg2 || 0) + '%';
+            document.getElementById('kg2ProgressText').textContent = (userProgress.kg2 || 0) + '%';
+        }
+
+        function openVideos(grade) {
+            localStorage.setItem('currentGrade', grade);
+            window.location.href = 'videos.html';
+        }
+
+        function openQuizzes(grade) {
+            localStorage.setItem('currentGrade', grade);
+            window.location.href = 'quizzes.html';
+        }
+
+        function openGames() {
+            window.location.href = 'games.html';
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', initDashboard);
+    </script>
+</body>
+</html>

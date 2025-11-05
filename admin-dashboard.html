@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - كنيسة الملاك وأبو سفين</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+            direction: rtl;
+        }
+        
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .admin-header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .admin-header h1 {
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .admin-badge {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+        }
+        
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .admin-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .nav-btn.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        .nav-btn:hover {
+            background: #3498db;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .action-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .table th,
+        .table td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>لوحة تحكم الإدمن</h1>
+            <div class="user-info">
+                <span>مرحباً، الإدمن</span>
+                <span class="admin-badge">مدير النظام</span>
+                <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+            </div>
+        </div>
+
+        <nav class="admin-nav">
+            <button class="nav-btn active" onclick="showTab('dashboard')">الإحصائيات</button>
+            <button class="nav-btn" onclick="showTab('users')">إدارة المستخدمين</button>
+            <button class="nav-btn" onclick="showTab('videos')">إدارة الفيديوهات</button>
+            <button class="nav-btn" onclick="showTab('quizzes')">إدارة الأسئلة</button>
+        </nav>
+
+        <!-- تبويب الإحصائيات -->
+        <div id="dashboard" class="tab-content active">
+            <h2>نظرة عامة على المنصة</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number" id="totalUsers">0</span>
+                    <span>إجمالي المستخدمين</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="totalVideos">0</span>
+                    <span>إجمالي الفيديوهات</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="totalQuizzes">0</span>
+                    <span>إجمالي الأسئلة</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="totalPoints">0</span>
+                    <span>إجمالي النقاط</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبويب المستخدمين -->
+        <div id="users" class="tab-content">
+            <h2>إدارة المستخدمين</h2>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>البريد الإلكتروني</th>
+                            <th>المرحلة</th>
+                            <th>النقاط</th>
+                            <th>تاريخ التسجيل</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTable">
+                        <!-- سيتم ملء الجدول بالجافاسكريبت -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- تبويب الفيديوهات -->
+        <div id="videos" class="tab-content">
+            <h2>إدارة الفيديوهات</h2>
+            <div class="action-bar">
+                <button class="btn-primary" onclick="openVideoModal()">➕ إضافة فيديو جديد</button>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>العنوان</th>
+                            <th>المرحلة</th>
+                            <th>النقاط</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="videosTable">
+                        <!-- سيتم ملء الجدول بالجافاسكريبت -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- تبويب الأسئلة -->
+        <div id="quizzes" class="tab-content">
+            <h2>إدارة الأسئلة</h2>
+            <div class="action-bar">
+                <button class="btn-primary" onclick="openQuizModal()">➕ إضافة سؤال جديد</button>
+            </div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>السؤال</th>
+                            <th>المرحلة</th>
+                            <th>النقاط</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="quizzesTable">
+                        <!-- سيتم ملء الجدول بالجافاسكريبت -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة فيديو -->
+    <div id="videoModal" class="modal">
+        <div class="modal-content">
+            <h3>إضافة فيديو جديد</h3>
+            <form id="videoForm">
+                <div class="form-group">
+                    <label for="videoTitle">عنوان الفيديو</label>
+                    <input type="text" id="videoTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="videoDescription">وصف الفيديو</label>
+                    <textarea id="videoDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="videoGrade">المرحلة</label>
+                    <select id="videoGrade" required>
+                        <option value="kg1">كي جي 1</option>
+                        <option value="kg2">كي جي 2</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="videoPoints">النقاط</label>
+                    <input type="number" id="videoPoints" value="5" min="1" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">💾 حفظ</button>
+                    <button type="button" class="btn-secondary" onclick="closeVideoModal()">❌ إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة سؤال -->
+    <div id="quizModal" class="modal">
+        <div class="modal-content">
+            <h3>إضافة سؤال جديد</h3>
+            <form id="quizForm">
+                <div class="form-group">
+                    <label for="quizQuestion">السؤال</label>
+                    <textarea id="quizQuestion" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="quizGrade">المرحلة</label>
+                    <select id="quizGrade" required>
+                        <option value="kg1">كي جي 1</option>
+                        <option value="kg2">كي جي 2</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="option1">الإجابة الأولى</label>
+                    <input type="text" id="option1" required>
+                </div>
+                <div class="form-group">
+                    <label for="option2">الإجابة الثانية</label>
+                    <input type="text" id="option2" required>
+                </div>
+                <div class="form-group">
+                    <label for="option3">الإجابة الثالثة</label>
+                    <input type="text" id="option3" required>
+                </div>
+                <div class="form-group">
+                    <label for="correctAnswer">الإجابة الصحيحة</label>
+                    <select id="correctAnswer" required>
+                        <option value="0">الإجابة الأولى</option>
+                        <option value="1">الإجابة الثانية</option>
+                        <option value="2">الإجابة الثالثة</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="quizPoints">النقاط</label>
+                    <input type="number" id="quizPoints" value="10" min="1" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">💾 حفظ</button>
+                    <button type="button" class="btn-secondary" onclick="closeQuizModal()">❌ إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // التحقق من صلاحيات الإدمن
+        function checkAdminAuth() {
+            const userData = localStorage.getItem('currentUser');
+            if (!userData) {
+                window.location.href = 'login.html';
+                return false;
+            }
+
+            const user = JSON.parse(userData);
+            if (user.role !== 'admin') {
+                window.location.href = 'student-dashboard.html';
+                return false;
+            }
+
+            return true;
+        }
+
+        // عرض التبويب المحدد
+        function showTab(tabName) {
+            // إخفاء جميع التبويبات
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // إلغاء تنشيط جميع الأزرار
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // عرض التبويب المحدد
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // تحميل بيانات التبويب
+            if (tabName === 'users') {
+                loadUsers();
+            } else if (tabName === 'videos') {
+                loadVideos();
+            } else if (tabName === 'quizzes') {
+                loadQuizzes();
+            } else if (tabName === 'dashboard') {
+                loadDashboardStats();
+            }
+        }
+
+        // تحميل إحصائيات اللوحة
+        function loadDashboardStats() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const videos = JSON.parse(localStorage.getItem('videos') || '[]');
+            const quizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+            
+            // حساب إجمالي النقاط
+            let totalPoints = 0;
+            users.forEach(user => {
+                totalPoints += user.points || 0;
+            });
+
+            document.getElementById('totalUsers').textContent = users.filter(u => u.role === 'student').length;
+            document.getElementById('totalVideos').textContent = videos.length;
+            document.getElementById('totalQuizzes').textContent = quizzes.length;
+            document.getElementById('totalPoints').textContent = totalPoints;
+        }
+
+        // تحميل المستخدمين
+        function loadUsers() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const usersTable = document.getElementById('usersTable');
+            const studentUsers = users.filter(user => user.role === 'student');
+            
+            if (studentUsers.length === 0) {
+                usersTable.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">لا يوجد مستخدمين مسجلين بعد</td></tr>';
+                return;
+            }
+            
+            usersTable.innerHTML = studentUsers.map(user => `
+                <tr>
+                    <td>${user.fullName}</td>
+                    <td>${user.email}</td>
+                    <td>${user.grade === 'kg1' ? 'كي جي 1' : 'كي جي 2'}</td>
+                    <td>${user.points || 0}</td>
+                    <td>${new Date(user.joinedDate).toLocaleDateString('ar-EG')}</td>
+                    <td>
+                        <button class="btn-danger" onclick="deleteUser('${user.email}')">🗑 حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // تحميل الفيديوهات
+        function loadVideos() {
+            const videos = JSON.parse(localStorage.getItem('videos') || '[]');
+            const videosTable = document.getElementById('videosTable');
+            
+            if (videos.length === 0) {
+                videosTable.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px;">لا توجد فيديوهات مضافة بعد</td></tr>';
+                return;
+            }
+            
+            videosTable.innerHTML = videos.map(video => `
+                <tr>
+                    <td>${video.title}</td>
+                    <td>${video.grade === 'kg1' ? 'كي جي 1' : 'كي جي 2'}</td>
+                    <td>${video.points || 5}</td>
+                    <td>
+                        <button class="btn-danger" onclick="deleteVideo(${video.id})">🗑 حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // تحميل الأسئلة
+        function loadQuizzes() {
+            const quizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+            const quizzesTable = document.getElementById('quizzesTable');
+            
+            if (quizzes.length === 0) {
+                quizzesTable.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px;">لا توجد أسئلة مضافة بعد</td></tr>';
+                return;
+            }
+            
+            quizzesTable.innerHTML = quizzes.map(quiz => `
+                <tr>
+                    <td>${quiz.question}</td>
+                    <td>${quiz.grade === 'kg1' ? 'كي جي 1' : 'كي جي 2'}</td>
+                    <td>${quiz.points || 10}</td>
+                    <td>
+                        <button class="btn-danger" onclick="deleteQuiz(${quiz.id})">🗑 حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // إدارة الفيديوهات
+        function openVideoModal() {
+            document.getElementById('videoModal').style.display = 'flex';
+        }
+
+        function closeVideoModal() {
+            document.getElementById('videoModal').style.display = 'none';
+            document.getElementById('videoForm').reset();
+        }
+
+        document.getElementById('videoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const video = {
+                title: document.getElementById('videoTitle').value,
+                description: document.getElementById('videoDescription').value,
+                grade: document.getElementById('videoGrade').value,
+                points: parseInt(document.getElementById('videoPoints').value),
+                id: Date.now(),
+                duration: "5:00"
+            };
+            
+            const videos = JSON.parse(localStorage.getItem('videos') || '[]');
+            videos.push(video);
+            localStorage.setItem('videos', JSON.stringify(videos));
+            
+            closeVideoModal();
+            loadVideos();
+            loadDashboardStats();
+            alert('✅ تم إضافة الفيديو بنجاح!');
+        });
+
+        // إدارة الأسئلة
+        function openQuizModal() {
+            document.getElementById('quizModal').style.display = 'flex';
+        }
+
+        function closeQuizModal() {
+            document.getElementById('quizModal').style.display = 'none';
+            document.getElementById('quizForm').reset();
+        }
+
+        document.getElementById('quizForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const quiz = {
+                question: document.getElementById('quizQuestion').value,
+                grade: document.getElementById('quizGrade').value,
+                options: [
+                    document.getElementById('option1').value,
+                    document.getElementById('option2').value,
+                    document.getElementById('option3').value
+                ],
+                correctAnswer: parseInt(document.getElementById('correctAnswer').value),
+                points: parseInt(document.getElementById('quizPoints').value),
+                id: Date.now()
+            };
+            
+            const quizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+            quizzes.push(quiz);
+            localStorage.setItem('quizzes', JSON.stringify(quizzes));
+            
+            closeQuizModal();
+            loadQuizzes();
+            loadDashboardStats();
+            alert('✅ تم إضافة السؤال بنجاح!');
+        });
+
+        // حذف المستخدم
+        function deleteUser(email) {
+            if (confirm('هل أنت متأكد من حذف هذا المستخدم؟')) {
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const filteredUsers = users.filter(user => user.email !== email);
+                localStorage.setItem('users', JSON.stringify(filteredUsers));
+                loadUsers();
+                loadDashboardStats();
+                alert('✅ تم حذف المستخدم بنجاح');
+            }
+        }
+
+        // حذف الفيديو
+        function deleteVideo(videoId) {
+            if (confirm('هل أنت متأكد من حذف هذا الفيديو؟')) {
+                const videos = JSON.parse(localStorage.getItem('videos') || '[]');
+                const filteredVideos = videos.filter(video => video.id !== videoId);
+                localStorage.setItem('videos', JSON.stringify(filteredVideos));
+                loadVideos();
+                loadDashboardStats();
+                alert('✅ تم حذف الفيديو بنجاح');
+            }
+        }
+
+        // حذف السؤال
+        function deleteQuiz(quizId) {
+            if (confirm('هل أنت متأكد من حذف هذا السؤال؟')) {
+                const quizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+                const filteredQuizzes = quizzes.filter(quiz => quiz.id !== quizId);
+                localStorage.setItem('quizzes', JSON.stringify(filteredQuizzes));
+                loadQuizzes();
+                loadDashboardStats();
+                alert('✅ تم حذف السؤال بنجاح');
+            }
+        }
+
+        // تسجيل الخروج
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+
+        // التهيئة
+        document.addEventListener('DOMContentLoaded', function() {
+            if (checkAdminAuth()) {
+                loadDashboardStats();
+                // إضافة بيانات تجريبية إذا لم تكن موجودة
+                initializeSampleData();
+            }
+        });
+
+        // إضافة بيانات تجريبية
+        function initializeSampleData() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const videos = JSON.parse(localStorage.getItem('videos') || '[]');
+            const quizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+            
+            // إضافة مستخدم تجريبي إذا لم يكن موجود
+            if (users.length <= 1) { // فقط الإدمن موجود
+                const sampleUser = {
+                    id: Date.now(),
+                    fullName: 'أحمد محمد',
+                    email: 'student@example.com',
+                    password: '123456',
+                    grade: 'kg1',
+                    role: 'student',
+                    points: 15,
+                    joinedDate: new Date().toISOString()
+                };
+                users.push(sampleUser);
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+
+            // إضافة فيديوهات تجريبية إذا لم تكن موجودة
+            if (videos.length === 0) {
+                const sampleVideos = [
+                    {
+                        id: 1,
+                        title: "قصة الخلق - الجزء الأول",
+                        description: "تعلم قصة الخلق بطريقة مبسطة",
+                        grade: "kg1",
+                        points: 5,
+                        duration: "3:15"
+                    },
+                    {
+                        id: 2,
+                        title: "قصة نوح والسفينة",
+                        description: "مغامرة نوح والحيوانات",
+                        grade: "kg1", 
+                        points: 5,
+                        duration: "4:30"
+                    },
+                    {
+                        id: 3,
+                        title: "معجزات المسيح",
+                        description: "تعرف على معجزات السيد المسيح",
+                        grade: "kg2",
+                        points: 5,
+                        duration: "5:00"
+                    }
+                ];
+                localStorage.setItem('videos', JSON.stringify(sampleVideos));
+            }
+
+            // إضافة أسئلة تجريبية إذا لم تكن موجودة
+            if (quizzes.length === 0) {
+                const sampleQuizzes = [
+                    {
+                        id: 1,
+                        question: "من هو أول إنسان خلقه الله؟",
+                        grade: "kg1",
+                        options: ["آدم", "نوح", "إبراهيم"],
+                        correctAnswer: 0,
+                        points: 10
+                    },
+                    {
+                        id: 2,
+                        question: "كم يوماً استغرق خلق الكون؟",
+                        grade: "kg1", 
+                        options: ["٦ أيام", "٧ أيام", "٤٠ يوماً"],
+                        correctAnswer: 0,
+                        points: 10
+                    },
+                    {
+                        id: 3,
+                        question: "ما هي أول معجزة للمسيح؟",
+                        grade: "kg2",
+                        options: ["تحويل الماء إلى خمر", "إشباع الجموع", "المشي على الماء"],
+                        correctAnswer: 0,
+                        points: 10
+                    }
+                ];
+                localStorage.setItem('quizzes', JSON.stringify(sampleQuizzes));
+            }
+        }
+    </script>
+</body>
+</html>
